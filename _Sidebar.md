@@ -1,0 +1,16 @@
+**Focus Garden**
+
+* [Home](Home)
+* [Getting started](Getting-Started)
+* [Gates and sign-off](Gates-and-Signoff)
+* [Evidence: the full run](Evidence-focus-garden)
+  * [Summary and timeline](Evidence-focus-garden#summary)
+  * [1. Install the plugin](Evidence-focus-garden#1-install-the-plugin-and-bootstrap)
+  * [2. The brief](Evidence-focus-garden#2-the-brief)
+  * [3. Design and prototype](Evidence-focus-garden#3-design-and-prototype)
+  * [4. First build](Evidence-focus-garden#4-the-first-build-before-the-human-review)
+  * [5. Requirements and architecture](Evidence-focus-garden#5-requirements-and-architecture)
+  * [6. Changes requested](Evidence-focus-garden#6-human-sign-off-changes-requested)
+  * [7. QA, critic, security](Evidence-focus-garden#7-qa-critic-review-and-security)
+  * [8. Merge and deploy](Evidence-focus-garden#8-sign-off-merge-and-deploy)
+  * [Lessons learned](Evidence-focus-garden#lessons-learned)
