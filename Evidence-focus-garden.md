@@ -25,7 +25,8 @@ One brief went in. The orchestrator decomposed it into 21 tasks, dispatched 6 sp
 | Design to QA | Run 1 | 2 h 47 min | 2,097 | Stopped at the QA gate (three manual checks) |
 | Waiver, critic, security | Run 2 | 19 min | 392 | Stopped at human sign-off |
 | Changes requested | Run 3 | 57 min | 747 | Three defects fixed, gates repeated, stopped at sign-off again |
-| Sign-off and deploy | Run 4 | 22+ min | 92+ | Approved commit merged; Pages release |
+| Sign-off and merge | Run 4 | 22 min | 92 | Approved commit merged; first release attempt cancelled by an Actions incident |
+| Release fix and deploy | Manual | a few min | 0 | CI portability fix (PR 2), governed release, live smoke check |
 
 ## 1. Install the plugin and bootstrap
 
@@ -151,10 +152,54 @@ After the second sign-off review the human approved all three roles for commit `
 
 ![Actions runs](images/focus-garden/08-05-actions-runs.png)
 
+### The first release attempts
+
+The first release attempt did not deploy. It was cancelled before any step ran, during a GitHub Actions incident, and was re-dispatched once the platform recovered.
+
+The second attempt ran for real and failed at the performance gate. `tests/lighthouse-audit.mjs` had a Windows Chrome path hardcoded as its default, so on the Ubuntu runner it died with `spawn ... chrome.exe ENOENT`. Every local gate had passed on a Windows machine; only the real deploy workflow could expose this.
+
+![The failed release run](images/focus-garden/09-04-failed-release-run.png)
+
+The fix is a two-line change in a test script: default to Playwright's Chromium and keep `CHROME_PATH` as an override. It went through its own pull request, and the performance gate passed locally (score 1.00) before the merge. No product code changed.
+
+![The fix pull request](images/focus-garden/09-05-fix-pull-request.png)
+
+> **Note on the approved tree.** Pull request #2 changes one test file, so `main` is no longer byte-identical to the approved commit `5d3c73f`. The deployed product code is the approved code; the difference is CI tooling only. A stricter team would ask for a fresh sign-off here. This run recorded the change and its reason instead.
+
+### The release
+
+With the fix on `main`, the governed workflow ran with `governance_approved=true`. All three jobs passed: quality and release checks, the immutable Pages artifact, and the signed-off deploy.
+
+![The successful release run](images/focus-garden/09-06-successful-release-run.png)
+
+![Workflow history](images/focus-garden/09-07-actions-runs-final.png)
+
+## 9. Smoke check on the live site
+
+The deploy gate checked the live URL, not the build output. A scripted headless browser loaded <https://devopsabcs-engineering.github.io/ai-team-sdlc-sample-focus-garden/> and confirmed:
+
+| Check | Result |
+|-------|--------|
+| HTTP status of the home page | 200 |
+| Web manifest served, `start_url` and `scope` under the repository base path | Yes |
+| Service worker registered with the repository scope | Yes |
+| Console errors | 0 |
+| Requests to other origins | 0 |
+| Reload while offline | 200, page renders |
+
+![Live site on desktop](images/focus-garden/09-01-live-home.png)
+
+![Live site on a phone](images/focus-garden/09-02-live-mobile.png)
+
+![Live site after an offline reload](images/focus-garden/09-03-live-offline.png)
+
+**Rollback.** Each Pages deploy is an immutable artifact tied to a workflow run. To roll back, re-run the workflow on an earlier commit, or revert on `main` and dispatch again. The previous product is redeployed through the same governed path.
+
 ## Lessons learned
 
 * **Gates catch what the author misses.** The PRD, a state bug, a lockfile problem and an environment problem were all stopped by a gate, not by luck.
 * **Human review still finds things.** Three visual and interaction defects passed every automated gate and were found by looking at the product.
 * **Long phases are expensive.** The first run used about 2,100 credits and nearly three hours. Smaller scope and bounded invocations would cut that.
-* **Evidence needs a scripted capture.** A fixed clock and seeded data make screenshots repeatable and let console errors be counted.
+* **Evidence needs a scripted capture.** A fixed clock and seeded data make screenshots rep
+* **Run the deploy workflow early.** Local gates on one OS missed a Windows-only path that the Ubuntu runner exposed on the first release.eatable and let console errors be counted.
 * **Windows consoles garble UTF-8.** The `--share` export is clean; the console log is not.

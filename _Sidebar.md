@@ -12,5 +12,4 @@
   * [5. Requirements and architecture](Evidence-focus-garden#5-requirements-and-architecture)
   * [6. Changes requested](Evidence-focus-garden#6-human-sign-off-changes-requested)
   * [7. QA, critic, security](Evidence-focus-garden#7-qa-critic-review-and-security)
-  * [8. Merge and deploy](Evidence-focus-garden#8-sign-off-merge-and-deploy)
-  * [Lessons learned](Evidence-focus-garden#lessons-learned)
+  * [8. Merge and deploy](Evidence-focus-garden#8-sign-off-merge-and-deploy)   * [9. Live smoke check](Evidence-focus-garden#9-smoke-check-on-the-live-site)  * [Lessons learned](Evidence-focus-garden#lessons-learned)
